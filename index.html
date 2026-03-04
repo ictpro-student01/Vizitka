@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vizitka – Odbor 56 Projektové řízení | MMR</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      background: #f0f4f9;
+      font-family: 'Segoe UI', Arial, sans-serif;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 0.85rem;
+      color: #545860;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 400;
+    }
+
+    /* ── Card wrapper ── */
+    .card-scene {
+      width: 540px;
+      height: 310px;
+      perspective: 1200px;
+      cursor: pointer;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(.4,0,.2,1);
+      border-radius: 16px;
+      filter: drop-shadow(0 8px 32px rgba(0,70,155,.18));
+    }
+
+    .card-scene:hover .card,
+    .card-scene.flipped .card {
+      transform: rotateY(180deg);
+    }
+
+    .card-front,
+    .card-back {
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    /* ══════════════════════════════
+       PŘEDNÍ STRANA
+    ══════════════════════════════ */
+    .card-front {
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 40px;
+    }
+
+    /* Modrý levý pruh */
+    .card-front::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 6px;
+      background: linear-gradient(180deg, #00469b 60%, #d70c0f 100%);
+      border-radius: 16px 0 0 16px;
+    }
+
+    .front-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    .logo-wrap svg {
+      width: 160px;
+      height: auto;
+    }
+
+    .dept-badge {
+      background: #00469b;
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      align-self: flex-start;
+    }
+
+    .front-bottom {}
+
+    .person-name {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: #00469b;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .person-title {
+      font-size: 0.9rem;
+      color: #545860;
+      margin-top: 4px;
+    }
+
+    .person-position {
+      font-size: 0.82rem;
+      color: #00469b;
+      margin-top: 8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* ══════════════════════════════
+       ZADNÍ STRANA
+    ══════════════════════════════ */
+    .card-back {
+      background: #00469b;
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 40px;
+    }
+
+    /* Červený pravý pruh na zadní straně */
+    .card-back::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 6px;
+      background: #d70c0f;
+      border-radius: 0 16px 16px 0;
+    }
+
+    .back-logo svg .st0 { fill: #fff; }
+    .back-logo svg .st1 { fill: rgba(255,255,255,.8); }
+    .back-logo svg .st2 { fill: #00469b; }
+    .back-logo svg .st3 { fill: #fff; }
+    .back-logo svg rect.st3 { fill: rgba(255,255,255,.15); }
+
+    .back-logo svg {
+      width: 120px;
+      height: auto;
+    }
+
+    .contact-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #fff;
+    }
+
+    .contact-icon {
+      width: 32px;
+      height: 32px;
+      background: rgba(255,255,255,.15);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .contact-icon svg {
+      width: 16px;
+      height: 16px;
+      fill: #fff;
+    }
+
+    .contact-text {
+      font-size: 0.88rem;
+      line-height: 1.3;
+    }
+
+    .contact-label {
+      font-size: 0.68rem;
+      color: rgba(255,255,255,.6);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      display: block;
+    }
+
+    .back-footer {
+      font-size: 0.72rem;
+      color: rgba(255,255,255,.5);
+      border-top: 1px solid rgba(255,255,255,.15);
+      padding-top: 12px;
+    }
+
+    /* hint */
+    .hint {
+      font-size: 0.75rem;
+      color: #9aabb8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hint svg { width: 14px; height: 14px; fill: #9aabb8; }
+
+    @media print {
+      body { background: none; padding: 0; }
+      .hint, h1 { display: none; }
+      .card-scene { perspective: none; }
+      .card { filter: none; box-shadow: none; }
+      .card-scene:hover .card { transform: none; }
+    }
+
+    @media (max-width: 580px) {
+      .card-scene { width: 100%; height: auto; aspect-ratio: 1.74; }
+      .card-front, .card-back { padding: 24px 28px; }
+      .person-name { font-size: 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Vizitka – přejeďte myší nebo klepněte pro otočení</h1>
+
+  <div class="card-scene" id="card" onclick="this.classList.toggle('flipped')" role="button" tabindex="0"
+       aria-label="Vizitka – klepnutím otočíte">
+    <div class="card">
+
+      <!-- ═══ PŘEDNÍ STRANA ═══ -->
+      <div class="card-front">
+
+        <div class="front-top">
+          <div class="logo-wrap">
+            <!-- MMR logo – originální SVG -->
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 134.3 62.4" aria-label="Ministerstvo pro místní rozvoj">
+              <defs><style>.st0{fill:#00469b}.st1{fill:#545860}.st2{fill:#fff}.st3{fill:#d70c0f}</style></defs>
+              <g>
+                <g><g><rect class="st3" width="28.1" height="62.4"/><rect class="st0" x="28.1" width="3.1" height="62.4"/></g>
+                <g>
+                  <path class="st2" d="M13.9,20.6s-.4-.1-.5-.5c-.1-.5.2-.7.2-.7-.4-.2-.9-.6-1.4-1l-1.9.3c-1.7.3-2.2,1.6,0,4.3h-2.4c0-.6-.2-.9-.3-1.2-.4-.7-1-.6-1.6-.1.3.2.5.4.7.7.2.3.3.5.3.6-.4-.3-1.2-.5-1.5-.5-.4,0-.8.4-.8,1.1,0,0,.5-.1,1.1,0,.3,0,.8.2.8.2-.3,0-.6.3-.8.5-.5.5-.3,1,.3,1.5,0-.3.3-.6.7-1s.4-.4.6-.5c.4.1.8.2,1.1.3.2.5-.2,1.1-.2,1.1.7.2,1.4-.4,1.4-.9,1.3.2,2.4,0,3.1-.2l-1.4-3.2s1.7-.1,2.5-.7z"/><path class="st2" d="M6.2,10.3l.8.7c-.1.5-.8.8-.8.8.5.5,1.3.4,1.7,0l2.1,2.1c.2-1,.6-1.5,1.2-2-1.7-1.2-3.9-2.3-3.9-2.3.4-.4.5-.8.6-1.1.2-.8-.3-1.1-1-1.2,0,.3,0,.7,0,.9,0,.3-.1.5-.2.7,0-.5-.4-1.2-.7-1.4-.3-.2-.8-.3-1.4.2,0,0,.5.3.8.8.2.3.4.7.4.7-.2-.1-.6-.2-.9-.2-.7,0-.9.5-.8,1.3.3-.2.7-.3,1.2-.3s.6,0,.8.1z"/><path class="st2" d="M25.2,15.6h-1c0-.1,0-.3,0-.4,0-1.5-.5-2.6-1.2-3.4,0,0-.5.4-.7.6.6.7,1,1.6,1,2.8s0,.3,0,.4h-1.1c0,.3.3.8.9,1-.3,1-.8,2-1.4,2.7-.9-1.1-1.5-2.6-1.5-4.2s1.2-3.2,2.4-4.2c.1,0,.3-.2.5-.4.3.3.7.6.9,1.1,0,0,.7-.3.7-.9s-.6-.6-1.1-.6c.5-.6,1.1-1.3,1.1-2.2s-.6-1.5-1.4-1.5c-1.2,0-1.3,1.2-1.3,1.5,0,0,.3-.3.7-.3s.7.2.7.8-.5,1.1-1.5,2c-1.1,1-2.6,2.3-2.6,4.8s0,.3,0,.4h-1.1c0,.4.5,1,1.3,1.1.4,1.9,1.5,3.3,1.7,3.4-.2.2-.5.5-1.2.5s-1.2-.3-1.7-1c0,0,0-.1,0-.2,0-1.8-.6-3.9-1.7-5.2h1.8c0-1-.4-2-1.5-3h1c0-2.1-1.5-2.8-1.6-2.9.9-.2,1.3-1,1.3-1.4h-4.6s-.5.6-1.5,1c0,.7.5,1.2.9,1.5.4-.6.9-.7,1.2-.7.4,0,.8.2.8.6s-.2.6-.5.6-.5-.1-.9-.1c-.9,0-.8.9-.8.9h1.6c.1,1.2-2.8,1.2-2.9,3.5-2.6.7-4.2,1.6-4.2,1.6,0-.5-.2-.9-.4-1.1-.5-.6-1.1-.5-1.5,0,.3.2.5.3.7.6.2.3.3.4.4.6-.4-.3-1.2-.4-1.5-.4-.4,0-.8.4-.7,1.2,0,0,.5-.1,1-.1s.9.1.9.1c-.3,0-.5.3-.7.5-.4.6-.2,1,.4,1.5,0-.3.3-.8.6-1.1.2-.2.4-.4.6-.5h1c.3.3.1,1,.1,1,.7,0,1.2-.8,1.1-1.3l3.2-.4c1.1,1.4,2.8,2.3,3.2,2.5l-.9,3.3c-.4,1.4-.1,2.4.9,2.6.6.1,1.5,0,1.5,0l-1.1,2.3c-.5-.3-.9-.4-1.2-.4-.8,0-1.1.5-.9,1.2.3-.1.6-.2,1-.2s.4,0,.7,0c-.5.2-1.1.7-1.2.9-.2.3-.1.9.5,1.3,0,0,.1-.5.6-1,.2-.3.6-.6.6-.6,0,.3,0,.6,0,.9.2.7.5.8,1.4.6-.2-.3-.4-.5-.5-1.1,0-.3-.1-.6,0-.8.2-.2.5-.5.9-.8.5.1.8.8.8.8.5-.5.5-1.3,0-1.7.9-.9,1.8-2,1.8-3.1h-2.7s.9-.8,1.2-2.4c.5.5,1.2.7,1.8.7s1.2-.3,1.6-.6v1.8c.8,0,1.5-1.1.9-2,1.3.7,2.1-.2,2.1-.7h-2c.3-.4,1.2-1.7,1.6-3.3.7-.1,1.1-.7,1.1-1.1zM13.8,8.3c-.3,0-.5-.2-.5-.7h1.3c0,.3-.4.7-.7.7z"/><path class="st2" d="M11.1,10.3h.8c0-.5-.5-.6-1-.7-.4-.1-.7-.4-.7-1.1s0-.8.5-1.1c-.7,0-1.5.5-1.5,1.4s.5,1.6,1.9,1.6z"/><path class="st2" d="M14.8,6.3h2l1.4-2.7c-.5-.4-1.6-.2-1.6.6s.1.5.1.7c0,.4-.3.5-.7.5-.7,0-1-.5-1-1h.2c.4.4.8.1.8-.3s-.3-.6-.6-.5h-.3s.1-.3.1-.3c.2-.5-.1-.7-.5-1-.4.2-.7.5-.5,1v.3c.1,0-.2,0-.2,0-.3,0-.6.2-.6.5s.4.7.8.4h.2c0,.3-.3.8-1,.8s-.7-.1-.7-.5.1-.4.1-.7c0-.8-1.1-1-1.6-.6l1.4,2.7h2z"/><path class="st2" d="M18.8,10.8c0,.6.7.9.7.9.3-.4,1.1-1.3,1.6-1.7-.7-.6-1-1-1-1.5s.3-.8.7-.8.7.3.7.3c0-.3-.1-1.5-1.3-1.5s-1.4.6-1.4,1.5.5,1.7,1.1,2.2c-.5,0-1.1,0-1.1.6z"/>
+                </g>
+                <g>
+                  <path class="st1" d="M82.7,20.1l-1.3.3v1.9h-1.4v1.1h1.4v3.5c0,1.3.5,2.2,2.1,2.2s.6,0,1,0v-1.1c-.3,0-.6,0-.8,0-.7,0-1-.3-1-1.1v-3.5h1.8v-1.1h-1.8v-2.2z"/><rect class="st1" x="71" y="22.3" width="1.3" height="6.7"/><path class="st1" d="M77.2,25.2l-1-.2c-.8-.1-1.1-.3-1.1-.9s.5-.9,1.3-.9,1.3.4,1.4,1.1h1.3c0-1.4-1-2.2-2.7-2.2s-2.6.9-2.6,2,.8,1.7,2,1.9l1,.2c.7.1,1.1.4,1.1.9s-.6,1-1.5,1-1.5-.4-1.5-1.1h-1.3c0,1.4,1,2.2,2.8,2.2s2.8-.9,2.8-2-.8-1.7-2-1.9z"/><path class="st1" d="M47,23.2v-.9h-1.2v6.7h1.3v-4c0-.9.5-1.6,1.7-1.6h.7v-1.1c-.2,0-.4,0-.6,0-.8,0-1.4.3-1.8,1z"/><path class="st1" d="M67,22.2c-.8,0-1.4.4-1.8,1.1-.4-.8-1.1-1.1-1.9-1.1s-1.3.3-1.7,1v-.8h-1.2v6.7h1.3v-4.4c0-1,.6-1.4,1.2-1.4s1.2.4,1.2,1.5v4.2h1.3v-4.5c0-.9.6-1.2,1.2-1.2s1.2.4,1.2,1.5v4.2h1.3v-4.3c0-1.7-1-2.5-2.2-2.5z"/><path class="st1" d="M41.8,22.2c-.8,0-1.5.4-2,1.2v-1.1h-1.2v9.4l1.3-.3v-3.3c.5.6,1.1.9,1.8.9,1.5,0,2.6-1.1,2.6-3.5s-.9-3.5-2.5-3.5zM41.4,28c-1.1,0-1.5-.7-1.5-2.4s.5-2.4,1.5-2.4,1.5.7,1.5,2.4-.5,2.4-1.5,2.4z"/><path class="st1" d="M89.1,22.2c-.8,0-1.5.3-1.9,1v-.9h-1.2v6.7h1.3v-4.2c0-1,.6-1.5,1.5-1.5s1.5.5,1.5,1.7v4h1.3v-4.1c0-1.9-1-2.7-2.4-2.7z"/><path class="st1" d="M52.9,22.2c-1.9,0-2.9,1.1-2.9,3.5s1,3.5,2.9,3.5,2.9-1.1,2.9-3.5-1-3.5-2.9-3.5zM52.9,28c-1.1,0-1.5-.7-1.5-2.4s.5-2.4,1.5-2.4,1.5.7,1.5,2.4-.5,2.4-1.5,2.4z"/><polygon class="st1" points="70.8 21.6 72 21.6 73.4 19.4 72 19.4 70.8 21.6"/><path class="st1" d="M126.5,22.2c-1.9,0-2.9,1.1-2.9,3.5s1,3.5,2.9,3.5,2.9-1.1,2.9-3.5-1-3.5-2.9-3.5zM126.5,28c-1.1,0-1.5-.7-1.5-2.4s.5-2.4,1.5-2.4,1.5.7,1.5,2.4-.5,2.4-1.5,2.4z"/><path class="st1" d="M107,22.2c-1.9,0-2.9,1.1-2.9,3.5s1,3.5,2.9,3.5,2.9-1.1,2.9-3.5-1-3.5-2.9-3.5zM107,28c-1.1,0-1.5-.7-1.5-2.4s.5-2.4,1.5-2.4,1.5.7,1.5,2.4-.5,2.4-1.5,2.4z"/><polygon class="st1" points="110.9 23.4 114.4 23.4 110.9 28 110.9 29 116 29 116 27.9 112.5 27.9 116 23.3 116 23.3 110.9 22.3 110.9 23.4"/><polygon class="st1" points="119.9 27.7 118.1 22.3 116.7 22.3 119.1 29 120.7 29 123.1 22.3 121.7 22.3 119.9 27.7"/><rect class="st1" x="130.7" y="19.8" width="1.5" height="1.5"/><path class="st1" d="M130.8,29.5c0,.7-.2,1-.8,1s-.4,0-.6,0v1.1c.3,0,.5.1.8.1,1.3,0,1.9-.9,1.9-2.1v-7.3h-1.3v7.2z"/><rect class="st1" x="93.3" y="22.3" width="1.3" height="6.7"/><polygon class="st1" points="93.2 21.6 94.3 21.6 95.8 19.4 94.3 19.4 93.2 21.6"/><path class="st1" d="M101.1,23.2v-.9h-1.2v6.7h1.3v-4c0-.9.5-1.6,1.7-1.6h.7v-1.1c-.2,0-.4,0-.6,0-.8,0-1.4.3-1.8,1z"/><path class="st1" d="M64.2,13.6c-1.1,0-1.5-.4-1.5-1.1h-1.3c0,1.4,1,2.2,2.8,2.2s2.8-.9,2.8-2-.8-1.7-2-1.9l-1-.2c-.8-.1-1.1-.3-1.1-.9s.5-.9,1.3-.9,1.3.4,1.4,1.1h1.3c0-1.4-1-2.2-2.7-2.2s-2.6.9-2.6,2,.8,1.7,2,1.9l1,.2c.7.1,1.1.4,1.1.9s-.6,1-1.5,1z"/><path class="st1" d="M95.2,14.5v-1.1c-.3,0-.6,0-.8,0-.7,0-1-.3-1-1.1v-3.5h1.8v-1.1h-1.8v-2.2l-1.3.3v1.9h-1.4v1.1h1.4v3.5c0,1.3.5,2.2,2.1,2.2s.6,0,1,0z"/><rect class="st1" x="58.6" y="5.3" width="1.5" height="1.5"/><path class="st1" d="M81.5,10.5c0-.9.5-1.6,1.7-1.6h.7v-1.1c-.2,0-.4,0-.6,0-.8,0-1.4.3-1.8,1v-.9h-1.2v6.7h1.3v-4z"/><path class="st1" d="M76,14.6c1.5,0,2.5-.8,2.7-2.2h-1.4c0,.7-.6,1.1-1.4,1.1s-1.5-.6-1.5-2.1h4.3c0,0,0-.2,0-.2,0-2.5-1-3.6-2.8-3.6s-2.9,1.1-2.9,3.5,1,3.5,2.9,3.5zM76,8.7c.8,0,1.3.5,1.4,1.8h-3c.1-1.2.6-1.8,1.5-1.8z"/><rect class="st1" x="58.7" y="7.8" width="1.3" height="6.7"/><path class="st1" d="M90,12.6c0-1.1-.8-1.7-2-1.9l-1-.2c-.8-.1-1.1-.3-1.1-.9s.5-.9,1.3-.9,1.3.4,1.4,1.1h1.3c0-1.4-1-2.2-2.7-2.2s-2.6.9-2.6,2,.8,1.7,2,1.9l1,.2c.7.1,1.1.4,1.1.9s-.6,1-1.5,1-1.5-.4-1.5-1.1h-1.3c0,1.4,1,2.2,2.8,2.2s2.8-.9,2.8-2z"/><polygon class="st1" points="46.5 14.5 46.5 5.4 45.3 5.4 42.6 10.4 39.9 5.4 38.6 5.4 38.6 14.5 39.9 14.5 39.9 8 42.6 12.9 45.2 8 45.2 14.5 46.5 14.5"/><path class="st1" d="M108.7,11.1c0-2.4-1-3.5-2.9-3.5s-2.9,1.1-2.9,3.5,1,3.5,2.9,3.5,2.9-1.1,2.9-3.5zM104.3,11.1c0-1.7.5-2.4,1.5-2.4s1.5.7,1.5,2.4-.5,2.4-1.5,2.4-1.5-.7-1.5-2.4z"/><path class="st1" d="M72.2,14.5v-1.1c-.3,0-.6,0-.8,0-.7,0-1-.3-1-1.1v-3.5h1.8v-1.1h-1.8v-2.2l-1.3.3v1.9h-1.4v1.1h1.4v3.5c0,1.3.5,2.2,2.1,2.2s.6,0,1,0z"/><path class="st1" d="M54.5,7.7c-.8,0-1.5.3-1.9,1v-.9h-1.2v6.7h1.3v-4.2c0-1,.6-1.5,1.5-1.5s1.5.5,1.5,1.7v4h1.3v-4.1c0-1.9-1-2.7-2.4-2.7z"/><rect class="st1" x="48.2" y="5.3" width="1.5" height="1.5"/><rect class="st1" x="48.3" y="7.8" width="1.3" height="6.7"/><polygon class="st1" points="102.4 7.8 101.1 7.8 99.3 13.2 97.5 7.8 96.1 7.8 98.5 14.5 100.1 14.5 102.4 7.8"/>
+                </g></g>
+              </g>
+            </svg>
+          </div>
+          <span class="dept-badge">Odbor 56</span>
+        </div>
+
+        <div class="front-bottom">
+          <div class="person-name">Ing. Jana Nováková</div>
+          <div class="person-title">Vedoucí oddělení</div>
+          <div class="person-position">Projektové řízení</div>
+        </div>
+
+      </div><!-- /card-front -->
+
+      <!-- ═══ ZADNÍ STRANA ═══ -->
+      <div class="card-back">
+
+        <div class="back-logo">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 134.3 62.4" aria-hidden="true">
+            <defs><style>.bl0{fill:#fff}.bl1{fill:rgba(255,255,255,.75)}.bl2{fill:#00469b}.bl3{fill:rgba(255,255,255,.2)}</style></defs>
+            <rect class="bl3" width="28.1" height="62.4"/>
+            <rect class="bl0" x="28.1" width="3.1" height="62.4"/>
+            <!-- text part - simplified white version -->
+            <path class="bl1" d="M46.5,14.5V5.4h-1.2l-2.7,5-2.7-5h-1.3v9.1h1.3V8l2.7,4.9L45.2,8v6.5zM82.7,20.1l-1.3.3v1.9h-1.4v1.1h1.4v3.5c0,1.3.5,2.2,2.1,2.2s.6,0,1,0v-1.1c-.3,0-.6,0-.8,0-.7,0-1-.3-1-1.1v-3.5h1.8v-1.1h-1.8v-2.2z"/>
+          </svg>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-item">
+            <div class="contact-icon">
+              <!-- phone icon -->
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+            </div>
+            <div class="contact-text">
+              <span class="contact-label">Telefon</span>
+              +420 234 15&nbsp;4&nbsp;XXX
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">
+              <!-- email icon -->
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            </div>
+            <div class="contact-text">
+              <span class="contact-label">E-mail</span>
+              jana.novakova@mmr.cz
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">
+              <!-- location icon -->
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+            </div>
+            <div class="contact-text">
+              <span class="contact-label">Adresa</span>
+              Staroměstské nám. 6, 110 15 Praha 1
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">
+              <!-- globe icon -->
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+            </div>
+            <div class="contact-text">
+              <span class="contact-label">Web</span>
+              mmr.gov.cz
+            </div>
+          </div>
+        </div>
+
+        <div class="back-footer">
+          Ministerstvo pro místní rozvoj ČR &nbsp;·&nbsp; Odbor 56 – Projektové řízení
+        </div>
+
+      </div><!-- /card-back -->
+
+    </div><!-- /card -->
+  </div><!-- /card-scene -->
+
+  <p class="hint">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+    Klepnutím otočíte kartu &nbsp;|&nbsp; Ctrl+P pro tisk
+  </p>
+
+  <script>
+    // Keyboard accessibility
+    document.getElementById('card').addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        e.currentTarget.classList.toggle('flipped');
+      }
+    });
+  </script>
+
+</body>
+</html>
